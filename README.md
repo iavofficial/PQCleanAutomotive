@@ -29,7 +29,9 @@ The PQCleanAutomotive is a fork of the PQClean repository. It includes the follo
 * FN‑DSA (FALCON)
 * HQC
 
-SLH‑DSA and FN‑DSA based on the commit [#504](https://github.com/PQClean/PQClean/commit/fb003a2a625c49f3090eec546b2383dcfa2c75d8). 
+SLH‑DSA is derived from PQClean’s portable SPHINCS+ implementation (reference: [`0586a82`](https://github.com/PQClean/PQClean/commit/0586a824fc0d49df0b6b6e9179d8d15d06d0974f)). It follows [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) for the bit ordering used to convert parts of the message digest into leaf indices.
+
+FN‑DSA is based on PQClean [#504](https://github.com/PQClean/PQClean/commit/fb003a2a625c49f3090eec546b2383dcfa2c75d8).
 HQC based on the commit [#587](https://github.com/PQClean/PQClean/commit/448c71a8f590343e681d0d0cec94f29947b0ff18).
 ML‑DSA based on the commit [#592](https://github.com/PQClean/PQClean/commit/2cc64716044832eea747234ddbffc06746ab815d).
 Start to include changes from [#592](https://github.com/PQClean/PQClean/commit/2cc64716044832eea747234ddbffc06746ab815d) for ML‑KEM.

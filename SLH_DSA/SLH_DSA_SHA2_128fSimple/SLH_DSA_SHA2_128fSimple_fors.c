@@ -79,12 +79,12 @@ typedef struct
 /* PRIVATE FUNCTION PROTOTYPES                                                                                        */
 /**********************************************************************************************************************/
 static void slh_dsa_sha2_128fsimple_fors_GenSk(uint8 *const sk, const slh_dsa_sha2_128f_ctx *const ctx,
-                                                    const uint32 fors_leaf_addr[8]);
+                                               const uint32 fors_leaf_addr[8]);
 static void slh_dsa_sha2_128fsimple_fors_SkToLeaf(uint8 *const leaf, const uint8 *const sk,
-                                                       const slh_dsa_sha2_128f_ctx *const ctx,
-                                                       const uint32 fors_leaf_addr[8]);
+                                                  const slh_dsa_sha2_128f_ctx *const ctx,
+                                                  const uint32 fors_leaf_addr[8]);
 static void slh_dsa_sha2_128fsimple_fors_GenLeafx1(uint8 *const leaf, const slh_dsa_sha2_128f_ctx *const ctx,
-                                                        uint32 addr_idx, void *const info);
+                                                   uint32 addr_idx, void *const info);
 static void slh_dsa_sha2_128fsimple_fors_MessageToIndices(uint32 *const indices, const uint8 *const m);
 /**********************************************************************************************************************/
 /* PRIVATE FUNCTIONS DEFINITIONS                                                                                      */
@@ -99,7 +99,7 @@ static void slh_dsa_sha2_128fsimple_fors_MessageToIndices(uint32 *const indices,
  * \param[in] const uint32   fors_leaf_addr[8] : t.b.d
  */
 static void slh_dsa_sha2_128fsimple_fors_GenSk(uint8 *const sk, const slh_dsa_sha2_128f_ctx *const ctx,
-                                                    const uint32 fors_leaf_addr[8])
+                                               const uint32 fors_leaf_addr[8])
 {
   SLH_DSA_SHA2_128fSimple_PrfAddr(sk, ctx, fors_leaf_addr);
 } // end: slh_dsa_sha2_128fsimple_fors_GenSk
@@ -114,8 +114,8 @@ static void slh_dsa_sha2_128fsimple_fors_GenSk(uint8 *const sk, const slh_dsa_sh
  * \param[in]  const uint32   fors_leaf_addr[8] : t.b.d
  */
 static void slh_dsa_sha2_128fsimple_fors_SkToLeaf(uint8 *const leaf, const uint8 *const sk,
-                                                       const slh_dsa_sha2_128f_ctx *const ctx,
-                                                       const uint32 fors_leaf_addr[8])
+                                                  const slh_dsa_sha2_128f_ctx *const ctx,
+                                                  const uint32 fors_leaf_addr[8])
 {
   SLH_DSA_SHA2_128fSimple_Thash(leaf, sk, 1, ctx, fors_leaf_addr);
 } // end: slh_dsa_sha2_128fsimple_fors_SkToLeaf
@@ -130,14 +130,14 @@ static void slh_dsa_sha2_128fsimple_fors_SkToLeaf(uint8 *const leaf, const uint8
  * \param[in]  void                       *info : t.b.d
  */
 static void slh_dsa_sha2_128fsimple_fors_GenLeafx1(uint8 *const leaf, const slh_dsa_sha2_128f_ctx *const ctx,
-                                                        uint32 addr_idx, void *const info)
+                                                   uint32 addr_idx, void *const info)
 {
   /* polyspace +4 CERT-C:EXP36-C [Justified:]"Necessary conversion from void* to object* for functionality. 
     Ensured proper alignment and validity." */
   /* polyspace +2 MISRA2012:11.5 [Justified:]"Necessary conversion from void* to object* for functionality.
     Ensured proper alignment and validity." */
   SLH_DSA_SHA2_128fSimple_ForsGenLeafInfo_T *fors_info = info;
-  uint32 *const fors_leaf_addr                              = fors_info->leaf_addrx;
+  uint32 *const fors_leaf_addr                         = fors_info->leaf_addrx;
 
   /* Only set the parts that the caller doesn't set */
   SLH_DSA_SHA2_SetTreeIndex(fors_leaf_addr, addr_idx);
@@ -168,7 +168,7 @@ static void slh_dsa_sha2_128fsimple_fors_MessageToIndices(uint32 *const indices,
     indices[i] = 0;
     for (j = 0; j < SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT; j++)
     {
-      indices[i] ^= (uint32)(((((uint32)(m[offset >> 3]) >> (offset & 0x7u)) & 0x1u)) << j);
+      indices[i] = (indices[i] << 1u) | (((uint32)m[offset >> 3] >> (7u - (offset & 0x7u))) & 0x1u); //MSB first
       offset++;
     }
   }
@@ -189,16 +189,16 @@ static void slh_dsa_sha2_128fsimple_fors_MessageToIndices(uint32 *const indices,
  * \param[in]  const uint32        fors_addr[8]: t.b.d
  */
 void SLH_DSA_SHA2_128fSimple_Fors_Sign(uint8 *const sig, uint8 *const pk, const uint8 *const m,
-                                            const slh_dsa_sha2_128f_ctx *const ctx, const uint32 fors_addr[8])
+                                       const slh_dsa_sha2_128f_ctx *const ctx, const uint32 fors_addr[8])
 {
-  uint32 indices[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES]                               = {0};
+  uint32 indices[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES]                          = {0};
   uint8 roots[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES * SLH_DSA_SHA2_128FSIMPLE_N] = {0};
-  uint32 fors_tree_addr[SLH_DSA_SIGN_ADDR_SIZE]                                   = {0};
-  SLH_DSA_SHA2_128fSimple_ForsGenLeafInfo_T fors_info                              = {{0}};
-  uint32 *const fors_leaf_addr                                                          = fors_info.leaf_addrx;
-  uint32 fors_pk_addr[SLH_DSA_SIGN_ADDR_SIZE]                                     = {0};
-  uint32 idx_offset                                                                     = 0;
-  uint32 i                                                                              = 0;
+  uint32 fors_tree_addr[SLH_DSA_SIGN_ADDR_SIZE]                               = {0};
+  SLH_DSA_SHA2_128fSimple_ForsGenLeafInfo_T fors_info                         = {{0}};
+  uint32 *const fors_leaf_addr                                                = fors_info.leaf_addrx;
+  uint32 fors_pk_addr[SLH_DSA_SIGN_ADDR_SIZE]                                 = {0};
+  uint32 idx_offset                                                           = 0;
+  uint32 i                                                                    = 0;
 
   /* sig_temp is used to avoid modifying the input. */
   uint8 *sig_temp = sig;
@@ -225,9 +225,9 @@ void SLH_DSA_SHA2_128fSimple_Fors_Sign(uint8 *const sig, uint8 *const pk, const 
     sig_temp = &sig_temp[SLH_DSA_SHA2_128FSIMPLE_N];
 
     /* Compute the authentication path for this leaf node. */
-    SLH_DSA_SHA2_128fSimple_TreeHashX1(&roots[i * SLH_DSA_SHA2_128FSIMPLE_N], sig_temp, ctx, indices[i],
-                                            idx_offset, SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT,
-                                            slh_dsa_sha2_128fsimple_fors_GenLeafx1, fors_tree_addr, &fors_info);
+    SLH_DSA_SHA2_128fSimple_TreeHashX1(&roots[i * SLH_DSA_SHA2_128FSIMPLE_N], sig_temp, ctx, indices[i], idx_offset,
+                                       SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT, slh_dsa_sha2_128fsimple_fors_GenLeafx1,
+                                       fors_tree_addr, &fors_info);
 
     sig_temp = &sig_temp[SLH_DSA_SHA2_128FSIMPLE_N * SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT];
   }
@@ -251,15 +251,15 @@ void SLH_DSA_SHA2_128fSimple_Fors_Sign(uint8 *const sig, uint8 *const pk, const 
  *
  */
 void SLH_DSA_SHA2_128fSimple_Fors_PkFromSig(uint8 *const pk, const uint8 *const sig, const uint8 *const m,
-                                                 const slh_dsa_sha2_128f_ctx *const ctx, const uint32 fors_addr[8])
+                                            const slh_dsa_sha2_128f_ctx *const ctx, const uint32 fors_addr[8])
 {
-  uint32 indices[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES]                               = {0};
+  uint32 indices[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES]                          = {0};
   uint8 roots[SLH_DSA_SHA2_128FSIMPLE_FORS_TREES * SLH_DSA_SHA2_128FSIMPLE_N] = {0};
-  uint8 leaf[SLH_DSA_SHA2_128FSIMPLE_N]                                            = {0};
-  uint32 fors_tree_addr[SLH_DSA_SIGN_ADDR_SIZE]                                   = {0};
-  uint32 fors_pk_addr[SLH_DSA_SIGN_ADDR_SIZE]                                     = {0};
-  uint32 idx_offset                                                                     = 0;
-  uint32 i                                                                              = 0;
+  uint8 leaf[SLH_DSA_SHA2_128FSIMPLE_N]                                       = {0};
+  uint32 fors_tree_addr[SLH_DSA_SIGN_ADDR_SIZE]                               = {0};
+  uint32 fors_pk_addr[SLH_DSA_SIGN_ADDR_SIZE]                                 = {0};
+  uint32 idx_offset                                                           = 0;
+  uint32 i                                                                    = 0;
 
   /* sig_temp is used to avoid modifying the input. */
   const uint8 *sig_temp = sig;
@@ -284,8 +284,8 @@ void SLH_DSA_SHA2_128fSimple_Fors_PkFromSig(uint8 *const pk, const uint8 *const 
     sig_temp = &sig_temp[SLH_DSA_SHA2_128FSIMPLE_N];
 
     /* Derive the corresponding root node of this tree. */
-    SLH_DSA_SHA2_128fSimple_ComputeRoot(&roots[i * SLH_DSA_SHA2_128FSIMPLE_N], leaf, indices[i], idx_offset,
-                                             sig_temp, SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT, ctx, fors_tree_addr);
+    SLH_DSA_SHA2_128fSimple_ComputeRoot(&roots[i * SLH_DSA_SHA2_128FSIMPLE_N], leaf, indices[i], idx_offset, sig_temp,
+                                        SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT, ctx, fors_tree_addr);
     sig_temp = &sig_temp[SLH_DSA_SHA2_128FSIMPLE_N * SLH_DSA_SHA2_128FSIMPLE_FORS_HEIGHT];
   }
 
