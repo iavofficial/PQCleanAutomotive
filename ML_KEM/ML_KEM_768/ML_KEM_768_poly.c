@@ -113,7 +113,11 @@ void ML_KEM_768_Poly_Compress(uint8 r[ML_KEM_768_POLYCOMPRESSEDBYTES], const pol
       /* map to positive standard representatives */
       u    = a->coeffs[(8u * i) + j];
       u    = (sint16)(u + (sint16)((uint16)(((uint32)u >> 15u) & ML_KEM_Q)));
-      t[j] = (uint8)(((((uint32)u << 4u) + ML_KEM_Q / 2u) / ML_KEM_Q) & 15u);
+      uint32 d0 = (uint32)u << 4u;
+      d0 += 1665u;
+      d0 *= 80635u;
+      d0 >>= 28u;
+      t[j] = (uint8)(d0 & 0x0fu);
     }
 
     r_temp[0] = t[0] | (t[1] << 4);
@@ -186,22 +190,20 @@ void ML_KEM_768_Poly_ToMsg(uint8 msg[ML_KEM_768_INDCPA_MSGBYTES], const poly *co
 {
   uint8 j  = 0;
   uint16 i = 0;
-  uint16 t = 0;
+  uint32 t = 0;
 
   for (i = 0; i < (ML_KEM_N / ML_KEM_768_POLY_BLOCK_SIZE); i++)
   {
     msg[i] = 0;
     for (j = 0; j < ML_KEM_768_POLY_BLOCK_SIZE; j++)
     {
-      t = (uint16)(a->coeffs[(8u * i) + j]);
-      /* Shift to get the first bit */
-      if ((t >> 15u) != 0u)
-      {
-        t = t + ML_KEM_Q;
-      }
-
-      t      = (((t << 1u) + (ML_KEM_Q / 2u)) / ML_KEM_Q) & 1u;
-      msg[i] = (uint8)((uint16)msg[i] | (t << j));
+      t = (uint32)(sint32)a->coeffs[(8u * i) + j];
+      t <<= 1u;
+      t += 1665u;
+      t *= 80635u;
+      t >>= 28u;
+      t &= 1u;
+      msg[i] = (uint8)((uint32)msg[i] | (t << j));
     }
   }
 } // end: ML_KEM_768_Poly_ToMsg

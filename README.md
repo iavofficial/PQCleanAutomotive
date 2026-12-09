@@ -29,13 +29,11 @@ The PQCleanAutomotive is a fork of the PQClean repository. It includes the follo
 * FN‑DSA (FALCON)
 * HQC
 
-PQClean reference for the portable ML‑KEM implementation: [`0586a82`](https://github.com/PQClean/PQClean/commit/0586a824fc0d49df0b6b6e9179d8d15d06d0974f).
-SLH‑DSA is derived from PQClean’s portable SPHINCS+ implementation (reference: [`0586a82`](https://github.com/PQClean/PQClean/commit/0586a824fc0d49df0b6b6e9179d8d15d06d0974f)). It follows [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) for the bit ordering used to convert parts of the message digest into leaf indices.
+The PQClean reference commit for ML‑KEM, ML‑DSA, SLH‑DSA, FN‑DSA, and HQC is [`0586a82`](https://github.com/PQClean/PQClean/commit/0586a824fc0d49df0b6b6e9179d8d15d06d0974f).
 
-FN‑DSA is based on PQClean [#504](https://github.com/PQClean/PQClean/commit/fb003a2a625c49f3090eec546b2383dcfa2c75d8).
-HQC based on the commit [#587](https://github.com/PQClean/PQClean/commit/448c71a8f590343e681d0d0cec94f29947b0ff18).
-ML‑DSA based on the commit [#592](https://github.com/PQClean/PQClean/commit/2cc64716044832eea747234ddbffc06746ab815d).
-
+- ML‑DSA uses the deterministic signing mode specified in [FIPS 204](https://doi.org/10.6028/NIST.FIPS.204).
+- SLH‑DSA follows [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) for the bit ordering used to convert parts of the message digest into leaf indices.
+- FN‑DSA verification accepts both compressed signatures and fixed-length Falcon signatures with zero padding.
 
 ## Implementation
 For the integration of PQCleanAutomotive, the file Crypto.c in the [IAV_quantumSAR](https://github.com/iavofficial/IAV_quantumSAR/tree/main) repository contains an example of the use of the ML‑KEM, HQC, ML‑DSA, SLH‑DSA and FN‑DSA algorithm.

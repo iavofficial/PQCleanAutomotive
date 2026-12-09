@@ -95,26 +95,16 @@ uint8 ML_KEM_Verify(const uint8 *const a, const uint8 *const b, uint32 len)
   uint32 i = 0;
   uint8 r  = 0;
 
-  sint64 temp1 = 0;
-  uint64 temp2 = 0;
+  uint64 temp = 0;
 
   for (i = 0; i < len; i++)
   {
     r |= a[i] ^ b[i];
   }
 
-  temp1 = (-1) * (sint64)r;
+  temp = (uint64)0u - (uint64)r;
 
-  if (((uint64)temp1 & 0x8000000000000000u) != 0u)
-  {
-    temp2 = ((uint64)temp1 >> 63u) | 0xFFFFFFFFFFFFFFFEu;
-  }
-  else
-  {
-    temp2 = ((uint64)temp1 >> 63u);
-  }
-
-  return (uint8)temp2;
+  return (uint8)(temp >> 63u);
 } // end: ML_KEM_Verify
 
 /*====================================================================================================================*/
