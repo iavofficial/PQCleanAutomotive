@@ -74,6 +74,7 @@ typedef shake128ctx xof_state;
 /**********************************************************************************************************************/
 void ML_KEM_Shake128_Absorb(xof_state *const s, const uint8 seed[ML_KEM_SYMBYTES], uint8 x, uint8 y);
 void ML_KEM_Shake256_Prf(uint8 *const out, uint32 outlen, const uint8 key[ML_KEM_SYMBYTES], uint8 nonce);
+void ML_KEM_RkPrf(uint8 *const out, const uint8 key[ML_KEM_SYMBYTES], const uint8 *const input, uint32 inlen);
 
 #endif /* ML_KEM_SYMMETRIC_H */
 

@@ -123,6 +123,27 @@ void ML_KEM_Shake256_Prf(uint8 *const out, uint32 outlen, const uint8 key[ML_KEM
   FsmSw_Fips202_Shake256(out, outlen, extkey, sizeof(extkey));
 } // end: ML_KEM_Shake256_Prf
 
+/*====================================================================================================================*/
+/**
+* \brief Compute the rejection key J(key || input) using SHAKE256.
+*        Absorb key and ciphertext separately without a concatenation buffer.
+*
+* \param[out] uint8       *out : pointer to output (of length ML_KEM_SYMBYTES)
+* \param[in]  const uint8 *key : pointer to the rejection seed z (of length ML_KEM_SYMBYTES)
+* \param[in]  const uint8 *input : pointer to the complete ciphertext
+* \param[in]  uint32     inlen : length of the ciphertext in bytes
+*/
+void ML_KEM_RkPrf(uint8 *const out, const uint8 key[ML_KEM_SYMBYTES], const uint8 *const input, uint32 inlen)
+{
+  shake256incctx state;
+
+  FsmSw_Fips202_Shake256_IncInit(&state);
+  FsmSw_Fips202_Shake256_IncAbsorb(&state, key, ML_KEM_SYMBYTES);
+  FsmSw_Fips202_Shake256_IncAbsorb(&state, input, inlen);
+  FsmSw_Fips202_Shake256_IncFinalize(&state);
+  FsmSw_Fips202_Shake256_IncSqueeze(out, ML_KEM_SYMBYTES, &state);
+}
+
 /** @} doxygen end group definition */
 /** @} doxygen end group definition */
 /** @} doxygen end group definition */
