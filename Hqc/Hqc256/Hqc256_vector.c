@@ -182,9 +182,10 @@ void Hqc256_Vect_Set_Random_Fixed_Weight(hqc256_seedexpander_state *const ctx, u
         (uint32)(i + hqc256_vector_gf_reduce(support[i], FsmSw_Convert_u16_to_u8(i))); // use constant-tme reduction
   }
 
-  for (uint16 i = (weight - 1); i > 0; --i)
+  for (uint16 remaining = (weight - 1); remaining > 0; --remaining)
   {
-    found = 0;
+    const uint16 i = remaining - 1;
+    found          = 0;
 
     for (uint16 j = i + 1; j < weight; ++j)
     {

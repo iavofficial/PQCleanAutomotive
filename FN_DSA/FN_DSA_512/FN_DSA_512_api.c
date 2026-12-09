@@ -44,13 +44,13 @@
 /**********************************************************************************************************************/
 /* INCLUDES                                                                                                           */
 /**********************************************************************************************************************/
-#include "FsmSw_CommonLib.h"
 #include "FN_DSA_codec.h"
 #include "FN_DSA_common.h"
 #include "FN_DSA_fpr.h"
 #include "FN_DSA_keygen.h"
 #include "FN_DSA_sign.h"
 #include "FN_DSA_vrfy.h"
+#include "FsmSw_CommonLib.h"
 
 #include "FN_DSA_512_api.h"
 /**********************************************************************************************************************/
@@ -59,7 +59,7 @@
 #define FN_DSA_512_NONCELEN                40u
 #define FN_DSA_512_BUFFER_SIZE             512
 #define FN_DSA_512_SEED_BUFFER_SIZE        48
-#define FN_DSA_UINT32_MAX_VALUE                  0xFFFFFFFFu
+#define FN_DSA_UINT32_MAX_VALUE            0xFFFFFFFFu
 #define FN_DSA_512_TMP1_STRUCT_BUFFER_SIZE 36864
 #define FN_DSA_512_TMP3_STRUCT_BUFFER_SIZE 1024
 #define FN_DSA_512_LOGN                    9u
@@ -101,10 +101,10 @@ static r_512_struct r_512;
 /**********************************************************************************************************************/
 /* PRIVATE FUNCTION PROTOTYPES                                                                                        */
 /**********************************************************************************************************************/
-static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *const sigbuflen,
-                                     const uint8 *const m, uint32 mlen, const uint8 *const sk);
+static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *const sigbuflen, const uint8 *const m,
+                               uint32 mlen, const uint8 *const sk);
 static sint32 fn_dsa512_DoVerify(const uint8 *const nonce, const uint8 *const sigbuf, uint32 sigbuflen,
-                                       const uint8 *const m, uint32 mlen, const uint8 *const pk);
+                                 const uint8 *const m, uint32 mlen, const uint8 *const pk);
 /**********************************************************************************************************************/
 /* PRIVATE FUNCTIONS DEFINITIONS                                                                                      */
 /**********************************************************************************************************************/
@@ -125,20 +125,20 @@ static sint32 fn_dsa512_DoVerify(const uint8 *const nonce, const uint8 *const si
  * \returns 0 on success, -1 on error.
  *
  */
-static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *const sigbuflen,
-                                     const uint8 *const m, uint32 mlen, const uint8 *const sk)
+static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *const sigbuflen, const uint8 *const m,
+                               uint32 mlen, const uint8 *const sk)
 {
   sint8 f[FN_DSA_512_BUFFER_SIZE]         = {0};
   sint8 g[FN_DSA_512_BUFFER_SIZE]         = {0};
   sint8 F[FN_DSA_512_BUFFER_SIZE]         = {0};
   sint8 G[FN_DSA_512_BUFFER_SIZE]         = {0};
   uint8 seed[FN_DSA_512_SEED_BUFFER_SIZE] = {0};
-  inner_shake256_context sc                    = {{0}};
-  uint32 u                                     = 0;
-  uint32 v                                     = 0;
-  boolean bStopFunc                            = FALSE;
-  sint8 retVal                                 = -1;
-  tmp1_512_struct tmp1_512                     = {{0}};
+  inner_shake256_context sc               = {{0}};
+  uint32 u                                = 0;
+  uint32 v                                = 0;
+  boolean bStopFunc                       = FALSE;
+  sint8 retVal                            = -1;
+  tmp1_512_struct tmp1_512                = {{0}};
 
   /* Decode the private key. */
   if (sk[0] != (0x50u + FN_DSA_512_LOGN))
@@ -148,7 +148,7 @@ static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *
 
   u = 1u;
   v = FN_DSA_TrimI8Decode(f, FN_DSA_512_LOGN, FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN], &sk[u],
-                                FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
+                          FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
 
   if (v == 0u)
   {
@@ -157,7 +157,7 @@ static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *
 
   u += v;
   v = FN_DSA_TrimI8Decode(g, FN_DSA_512_LOGN, FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN], &sk[u],
-                                FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
+                          FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
 
   if (v == 0u)
   {
@@ -167,7 +167,7 @@ static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *
   u += v;
 
   v = FN_DSA_TrimI8Decode(F, FN_DSA_512_LOGN, FN_DSA_max_big_FG_bits[FN_DSA_512_LOGN], &sk[u],
-                                FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
+                          FN_DSA_512_CRYPTO_SECRETKEYBYTES - u);
 
   if (v == 0u)
   {
@@ -237,15 +237,18 @@ static sint32 fn_dsa512_DoSign(uint8 *const nonce, uint8 *const sigbuf, uint32 *
  * \returns 0 on success, -1 on error.
  *
  */
+/* polyspace +3 CODE-METRICS:LEVEL [Justified:]"[Value: 7] FN-DSA signature verification uses separate helpers
+ * for decoding, SHAKE256 hashing, and polynomial arithmetic. The measured call depth is accepted to keep
+ * the functionality and avoid duplication of the cryptographic code." */
 static sint32 fn_dsa512_DoVerify(const uint8 *const nonce, const uint8 *const sigbuf, uint32 sigbuflen,
-                                       const uint8 *const m, uint32 mlen, const uint8 *const pk)
+                                 const uint8 *const m, uint32 mlen, const uint8 *const pk)
 {
   uint16 h[FN_DSA_512_BUFFER_SIZE]   = {0};
   uint16 hm[FN_DSA_512_BUFFER_SIZE]  = {0};
   sint16 sig[FN_DSA_512_BUFFER_SIZE] = {0};
-  inner_shake256_context sc               = {{0}};
-  sint8 retVal                            = 0;
-  tmp3_512_struct tmp3_512                = {{0}};
+  inner_shake256_context sc          = {{0}};
+  sint8 retVal                       = 0;
+  tmp3_512_struct tmp3_512           = {{0}};
 
   /* Decode public key. */
   if (pk[0] != (FN_DSA_512_LOGN))
@@ -261,16 +264,36 @@ static sint32 fn_dsa512_DoVerify(const uint8 *const nonce, const uint8 *const si
   {
     FN_DSA_ToNttMonty(h, FN_DSA_512_LOGN);
 
-    /* Decode signature. */
-    if (sigbuflen == 0u)
+    /* Decode the compressed value. Only the fixed-size Falcon format may have trailing zero bytes. */
+    const uint32 decodedLen = FN_DSA_CompDecode(sig, FN_DSA_512_LOGN, sigbuf, sigbuflen);
+    if ((decodedLen == 0u) || (decodedLen > sigbuflen))
     {
       retVal = -1;
     }
-    else if (FN_DSA_CompDecode(sig, FN_DSA_512_LOGN, sigbuf, sigbuflen) != sigbuflen)
+    else if (decodedLen < sigbuflen)
     {
-      retVal = -1;
+      if (sigbuflen != (FN_DSA_512_CRYPTO_BYTES - FN_DSA_512_NONCELEN - 1u))
+      {
+        retVal = -1;
+      }
+      else
+      {
+        for (uint32 i = decodedLen; i < sigbuflen; i++)
+        {
+          if (sigbuf[i] != 0u)
+          {
+            retVal = -1;
+            break;
+          }
+        }
+      }
     }
     else
+    {
+      /* The compressed signature consumed the entire buffer. */
+    }
+
+    if (retVal == 0)
     {
       /* Hash nonce + message into a vector. */
       FsmSw_Fips202_Shake256_IncInit(&sc);
@@ -337,12 +360,12 @@ uint8 FN_DSA_512_Crypto_Sign_KeyPair(uint8 *const pk, uint8 *const sk)
   sint8 F[FN_DSA_512_BUFFER_SIZE]         = {0};
   uint16 h[FN_DSA_512_BUFFER_SIZE]        = {0};
   uint8 seed[FN_DSA_512_SEED_BUFFER_SIZE] = {0};
-  inner_shake256_context rng                   = {{0}};
-  uint32 u                                     = 0;
-  uint32 v                                     = 0;
-  uint8 retVal                                 = ERR_OK;
-  boolean bStopFunc                            = FALSE;
-  tmp2_512_struct tmp2_512                     = {{0}};
+  inner_shake256_context rng              = {{0}};
+  uint32 u                                = 0;
+  uint32 v                                = 0;
+  uint8 retVal                            = ERR_OK;
+  boolean bStopFunc                       = FALSE;
+  tmp2_512_struct tmp2_512                = {{0}};
 
   /* Generate key pair. */
   (void)FsmSw_CommonLib_RandomBytes(seed, sizeof(seed));
@@ -355,7 +378,7 @@ uint8 FN_DSA_512_Crypto_Sign_KeyPair(uint8 *const pk, uint8 *const sk)
   sk[0] = 0x50u + FN_DSA_512_LOGN;
   u     = 1u;
   v     = FN_DSA_TrimI8Encode(&sk[u], FN_DSA_512_CRYPTO_SECRETKEYBYTES - u, f, FN_DSA_512_LOGN,
-                                    FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN]);
+                              FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN]);
 
   if (v == 0u)
   {
@@ -365,7 +388,7 @@ uint8 FN_DSA_512_Crypto_Sign_KeyPair(uint8 *const pk, uint8 *const sk)
 
   u += v;
   v = FN_DSA_TrimI8Encode(&sk[u], FN_DSA_512_CRYPTO_SECRETKEYBYTES - u, g, FN_DSA_512_LOGN,
-                                FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN]);
+                          FN_DSA_max_small_fg_bits[FN_DSA_512_LOGN]);
 
   if (v == 0u)
   {
@@ -375,7 +398,7 @@ uint8 FN_DSA_512_Crypto_Sign_KeyPair(uint8 *const pk, uint8 *const sk)
 
   u += v;
   v = FN_DSA_TrimI8Encode(&sk[u], FN_DSA_512_CRYPTO_SECRETKEYBYTES - u, F, FN_DSA_512_LOGN,
-                                (uint32)FN_DSA_max_big_FG_bits[FN_DSA_512_LOGN]);
+                          (uint32)FN_DSA_max_big_FG_bits[FN_DSA_512_LOGN]);
 
   if (v == 0u)
   {
@@ -420,7 +443,7 @@ uint8 FN_DSA_512_Crypto_Sign_KeyPair(uint8 *const pk, uint8 *const sk)
  *
  */
 uint8 FN_DSA_512_Crypto_Sign_Signature(uint8 *const sig, uint32 *const siglen, const uint8 *const m, uint32 mlen,
-                                            const uint8 *const sk)
+                                       const uint8 *const sk)
 {
   /*The FN_DSA_512_CRYPTO_BYTES constant is used for the signed message object (as produced by crypto_sign())
    * and includes a two-byte length value, so we take care here to only generate signatures that are two bytes shorter
@@ -460,24 +483,18 @@ uint8 FN_DSA_512_Crypto_Sign_Signature(uint8 *const sig, uint32 *const siglen, c
  *
  */
 uint8 FN_DSA_512_Crypto_Sign_Verify(const uint8 *const sig, uint32 siglen, const uint8 *const m, uint32 mlen,
-                                         const uint8 *const pk)
+                                    const uint8 *const pk)
 {
-  uint8 retVal = ERR_OK;
+  uint8 retVal = ERR_NOT_OK;
 
-  if (0 != fn_dsa512_DoVerify(&sig[1], &sig[1u + FN_DSA_512_NONCELEN],
-                                    siglen - 1u - FN_DSA_512_NONCELEN, m, mlen, pk))
+  /* Check the length before reading the header or locating the signature value. */
+  if ((siglen >= (2u + FN_DSA_512_NONCELEN)) && (sig[0] == (0x30u + FN_DSA_512_LOGN)))
   {
-    retVal = ERR_NOT_OK;
-  }
-
-  if (siglen < (1u + FN_DSA_512_NONCELEN))
-  {
-    retVal = ERR_NOT_OK;
-  }
-
-  if (sig[0] != (0x30u + FN_DSA_512_LOGN))
-  {
-    retVal = ERR_NOT_OK;
+    if (0 ==
+        fn_dsa512_DoVerify(&sig[1], &sig[1u + FN_DSA_512_NONCELEN], siglen - 1u - FN_DSA_512_NONCELEN, m, mlen, pk))
+    {
+      retVal = ERR_OK;
+    }
   }
 
   return retVal;
@@ -500,7 +517,7 @@ uint8 FN_DSA_512_Crypto_Sign_Verify(const uint8 *const sig, uint32 siglen, const
  *
  */
 uint8 FN_DSA_512_Crypto_Sign(uint8 *const sm, uint32 *const smlen, const uint8 *const m, uint32 mlen,
-                                  const uint8 *const sk)
+                             const uint8 *const sk)
 {
   uint8 *pm        = (uint8 *)NULL_PTR;
   uint8 *sigbuf    = (uint8 *)NULL_PTR;
@@ -547,56 +564,36 @@ uint8 FN_DSA_512_Crypto_Sign(uint8 *const sm, uint32 *const smlen, const uint8 *
  *
  */
 uint8 FN_DSA_512_Crypto_Sign_Open(uint8 *const m, uint32 *const mlen, const uint8 *const sm, uint32 smlen,
-                                       const uint8 *const pk)
+                                  const uint8 *const pk)
 {
-  const uint8 *sigbuf = (uint8 *)NULL_PTR;
-  uint32 pmlen        = 0;
-  uint32 sigbuflen    = 0;
-  uint8 retVal        = ERR_OK;
-  boolean bStopFunc   = FALSE;
+  const uint32 messageOffset = 2u + FN_DSA_512_NONCELEN;
+  uint8 retVal               = ERR_NOT_OK;
 
-  if (smlen < (3u + FN_DSA_512_NONCELEN))
+  /* Require the length field, nonce, signature header and at least one signature byte. */
+  if (smlen >= (messageOffset + 2u))
   {
-    retVal    = ERR_NOT_OK;
-    bStopFunc = TRUE;
-  }
-  sigbuflen = ((uint32)sm[0] << 8) | (uint32)sm[1];
-  if (bStopFunc == FALSE)
-  {
-    if ((sigbuflen < 2u) || (sigbuflen > (smlen - FN_DSA_512_NONCELEN - 2u)))
-    {
-      retVal    = ERR_NOT_OK;
-      bStopFunc = TRUE;
-    }
-    sigbuflen--;
-    pmlen = smlen - FN_DSA_512_NONCELEN - 3u - sigbuflen;
+    const uint32 encodedSigLen = ((uint32)sm[0] << 8u) | (uint32)sm[1];
 
-    if ((bStopFunc == FALSE) && (sm[2u + FN_DSA_512_NONCELEN + pmlen] != (0x20u + FN_DSA_512_LOGN)))
+    /* The encoded length includes the signature header. Check it before subtracting. */
+    if ((encodedSigLen >= 2u) && (encodedSigLen <= (smlen - messageOffset)))
     {
-      retVal    = ERR_NOT_OK;
-      bStopFunc = TRUE;
-    }
+      const uint32 messageLen   = smlen - messageOffset - encodedSigLen;
+      const uint32 headerOffset = messageOffset + messageLen;
 
-    sigbuf = &sm[2u + FN_DSA_512_NONCELEN + pmlen + 1u];
-
-    /* The 2-byte length header and the one-byte signature header have been verified. Nonce is at sm+2, followed by the
-      * message itself. Message length is in pmlen. sigbuf/sigbuflen point to the signature value (excluding the header
-      * byte). */
-    /* polyspace +2 MISRA2012:13.5 [Justified:]"DoVerify function returns 0 on success and -1 on error, which is
-    equivalent to works/doesn't work" */
-    if ((bStopFunc == FALSE) &&
-        (fn_dsa512_DoVerify(&sm[2], sigbuf, sigbuflen, &sm[2u + FN_DSA_512_NONCELEN], pmlen, pk) < 0))
-    {
-      retVal = ERR_NOT_OK;
-    }
-    else
-    {
-      /* Signature is correct, we just have to copy/move the message to its final destination.
-      * The FsmSw_CommonLib_MemMove() properly handles overlaps. */
-      FsmSw_CommonLib_MemMove(m, &sm[2u + FN_DSA_512_NONCELEN], pmlen);
-      *mlen = pmlen;
+      if (sm[headerOffset] == (0x20u + FN_DSA_512_LOGN))
+      {
+        if (0 ==
+            fn_dsa512_DoVerify(&sm[2], &sm[headerOffset + 1u], encodedSigLen - 1u, &sm[messageOffset], messageLen, pk))
+        {
+          /* Move the verified message; the output may overlap the signed input. */
+          FsmSw_CommonLib_MemMove(m, &sm[messageOffset], messageLen);
+          *mlen  = messageLen;
+          retVal = ERR_OK;
+        }
+      }
     }
   }
+
   return retVal;
 } // end: FN_DSA_512_Crypto_Sign_Open
 

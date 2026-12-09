@@ -855,12 +855,12 @@ sint32 FN_DSA_Fpr_Lt(fpr x, fpr y)
   sint64 sy    = 0;
   sint64 temp1 = 0;
   uint64 temp2 = 0;
-  /* polyspace +6 CERT-C:INT31-C [Justified:]The current implementation has been carefully reviewed and determined to
-  be safe and reliable in this specific context. Modifying the code solely to conform to the rule would provide no 
-  additional benefit and could compromise the stability of the system. */
-  /* polyspace +3 CERT-C:INT02-C [Justified:]The current implementation has been carefully reviewed and determined to
-    be safe and reliable in this specific context. Modifying the code solely to conform to the rule would provide no 
-    additional benefit and could compromise the stability of the system. */
+
+  /* FN-DSA-CAST: The current implementation has been carefully reviewed and determined to be safe and reliable in this 
+                  specific context. Modifying the code solely to conform to the rule would provide no additional benefit
+                  and could compromise the stability of the system. */
+  /* polyspace +2 DEFECT:SIGN_CHANGE [Justified:]"See FN-DSA-CAST above." */
+  /* polyspace +1 CERT-C:INT31-C [Justified:]"See FN-DSA-CAST above." */
   sx = (sint64)x;
   sy = (sint64)y;
 
