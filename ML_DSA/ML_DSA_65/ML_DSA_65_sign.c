@@ -305,67 +305,70 @@ uint8 ML_DSA_65_Crypto_Sign_Verify_Ctx(const uint8 *const sig, uint32 siglen, co
   shake256incctx state                                    = {{0u}};
   uint8 retVal                                            = ERR_OK;
 
-  if ((ctxlen > 255) || (siglen != FSMSW_ML_DSA_65_CRYPTO_BYTES))
+  if ((ctxlen > 255u) || (siglen != FSMSW_ML_DSA_65_CRYPTO_BYTES))
   {
     retVal = ERR_NOT_OK;
   }
-
-  ML_DSA_65_UnpackPk(rho, &t1, pk);
-  if (0 < ML_DSA_65_UnpackSig(c, &z, &h, sig))
+  else
   {
-    retVal = ERR_NOT_OK;
-  }
-  if (0 < ML_DSA_65_Polyvecl_Chknorm(&z, (sint32)(GAMMA1_ML_DSA_65 - BETA_ML_DSA_65)))
-  {
-    retVal = ERR_NOT_OK;
-  }
-
-  /* Compute CRH(H(rho, t1), msg) */
-  FsmSw_Fips202_Shake256(mu, TRBYTES_ML_DSA, pk, FSMSW_ML_DSA_65_CRYPTO_PUBLICKEYBYTES);
-  FsmSw_Fips202_Shake256_IncInit(&state);
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, TRBYTES_ML_DSA);
-  mu[0] = 0;
-  mu[1] = (uint8)ctxlen;
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, 2);
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, ctx, ctxlen);
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, m, mlen);
-  FsmSw_Fips202_Shake256_IncFinalize(&state);
-  FsmSw_Fips202_Shake256_IncSqueeze(mu, CRHBYTES_ML_DSA, &state);
-
-  /* Matrix-vector multiplication; compute Az - c2^dt1 */
-  ML_DSA_65_Poly_Challenge(&cp, c);
-  ML_DSA_65_Polyvec_MatrixExpand(mat, rho);
-
-  ML_DSA_65_Polyvecl_Ntt(&z);
-  ML_DSA_65_Polyvec_MatrixPointwiseMontgomery(&w1, mat, &z);
-
-  ML_DSA_65_Poly_Ntt(&cp);
-  ML_DSA_65_Polyveck_Shiftl(&t1);
-  ML_DSA_65_Polyveck_Ntt(&t1);
-  ML_DSA_65_Polyveck_PointwisePolyMontgomery(&t1, &cp, &t1);
-
-  ML_DSA_65_Polyveck_Sub(&w1, &w1, &t1);
-  ML_DSA_65_Polyveck_Reduce(&w1);
-  ML_DSA_65_Polyveck_InvnttTomont(&w1);
-
-  /* Reconstruct w1 */
-  ML_DSA_65_Polyveck_CAddQ(&w1);
-  ML_DSA_65_Polyveck_UseHint(&w1, &w1, &h);
-  ML_DSA_65_Polyveck_PackW1(buf, &w1);
-
-  /* Call random oracle and verify Challenge */
-  FsmSw_Fips202_Shake256_IncInit(&state);
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, CRHBYTES_ML_DSA);
-  FsmSw_Fips202_Shake256_IncAbsorb(&state, buf, K_ML_DSA_65 * POLYW1_PACKEDBYTES_ML_DSA_65);
-  FsmSw_Fips202_Shake256_IncFinalize(&state);
-  FsmSw_Fips202_Shake256_IncSqueeze(c2, CTILDEBYTES_ML_DSA_65, &state);
-  for (i = 0u; i < CTILDEBYTES_ML_DSA_65; ++i)
-  {
-    if (c[i] != c2[i])
+    ML_DSA_65_UnpackPk(rho, &t1, pk);
+    if (0 < ML_DSA_65_UnpackSig(c, &z, &h, sig))
     {
       retVal = ERR_NOT_OK;
     }
+    if (0 < ML_DSA_65_Polyvecl_Chknorm(&z, (sint32)(GAMMA1_ML_DSA_65 - BETA_ML_DSA_65)))
+    {
+      retVal = ERR_NOT_OK;
+    }
+
+    /* Compute CRH(H(rho, t1), msg) */
+    FsmSw_Fips202_Shake256(mu, TRBYTES_ML_DSA, pk, FSMSW_ML_DSA_65_CRYPTO_PUBLICKEYBYTES);
+    FsmSw_Fips202_Shake256_IncInit(&state);
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, TRBYTES_ML_DSA);
+    mu[0] = 0;
+    mu[1] = (uint8)ctxlen;
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, 2);
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, ctx, ctxlen);
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, m, mlen);
+    FsmSw_Fips202_Shake256_IncFinalize(&state);
+    FsmSw_Fips202_Shake256_IncSqueeze(mu, CRHBYTES_ML_DSA, &state);
+
+    /* Matrix-vector multiplication; compute Az - c2^dt1 */
+    ML_DSA_65_Poly_Challenge(&cp, c);
+    ML_DSA_65_Polyvec_MatrixExpand(mat, rho);
+
+    ML_DSA_65_Polyvecl_Ntt(&z);
+    ML_DSA_65_Polyvec_MatrixPointwiseMontgomery(&w1, mat, &z);
+
+    ML_DSA_65_Poly_Ntt(&cp);
+    ML_DSA_65_Polyveck_Shiftl(&t1);
+    ML_DSA_65_Polyveck_Ntt(&t1);
+    ML_DSA_65_Polyveck_PointwisePolyMontgomery(&t1, &cp, &t1);
+
+    ML_DSA_65_Polyveck_Sub(&w1, &w1, &t1);
+    ML_DSA_65_Polyveck_Reduce(&w1);
+    ML_DSA_65_Polyveck_InvnttTomont(&w1);
+
+    /* Reconstruct w1 */
+    ML_DSA_65_Polyveck_CAddQ(&w1);
+    ML_DSA_65_Polyveck_UseHint(&w1, &w1, &h);
+    ML_DSA_65_Polyveck_PackW1(buf, &w1);
+
+    /* Call random oracle and verify Challenge */
+    FsmSw_Fips202_Shake256_IncInit(&state);
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, mu, CRHBYTES_ML_DSA);
+    FsmSw_Fips202_Shake256_IncAbsorb(&state, buf, K_ML_DSA_65 * POLYW1_PACKEDBYTES_ML_DSA_65);
+    FsmSw_Fips202_Shake256_IncFinalize(&state);
+    FsmSw_Fips202_Shake256_IncSqueeze(c2, CTILDEBYTES_ML_DSA_65, &state);
+    for (i = 0u; i < CTILDEBYTES_ML_DSA_65; ++i)
+    {
+      if (c[i] != c2[i])
+      {
+        retVal = ERR_NOT_OK;
+      }
+    }
   }
+
   return retVal;
 }
 /*====================================================================================================================*/

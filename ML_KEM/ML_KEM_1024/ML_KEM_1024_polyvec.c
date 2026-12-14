@@ -107,13 +107,15 @@ void ML_KEM_1024_Polyvec_Compress(uint8 r[ML_KEM_1024_POLYVECCOMPRESSEDBYTES], c
     {
       for (k = 0; k < ML_KEM_1024_POLYVEC_COMPRESS_BLOCK_SIZE; k++)
       {
-        t[k] = (uint16)(a->vec[i].coeffs[(8u * j) + k]);
-        /* Shift to get the first bit */
-        if ((t[k] >> 15u) != 0u)
-        {
-          t[k] = t[k] + ML_KEM_Q;
-        }
-        t[k] = (uint16)((((t[k] << 11u) + (ML_KEM_Q / 2u)) / ML_KEM_Q) & 0x7ffu);
+        const sint16 coefficient = a->vec[i].coeffs[(8u * j) + k];
+        /* Normalize the reduced coefficient without a sign-dependent branch. */
+        const uint32 correction = ((uint32)coefficient >> 15u) & ML_KEM_Q;
+        const uint32 normalized = (uint32)coefficient + correction;
+        uint64 d0 = (uint64)normalized << 11u;
+        d0 += 1664u;
+        d0 *= 645084u;
+        d0 >>= 31u;
+        t[k] = (uint16)(d0 & 0x7ffu);
       }
 
       r_temp[0]  = (uint8)(t[0] >> 0);

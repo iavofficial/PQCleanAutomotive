@@ -172,7 +172,7 @@ static void slh_dsa_shake_192fsimple_fors_MessageToIndices(uint32 *const indices
     indices[i] = 0;
     for (j = 0; j < SLH_DSA_SHAKE_192FSIMPLE_FORS_HEIGHT; j++)
     {
-      indices[i] ^= (uint32)(((((uint32)(m[offset >> 3]) >> (offset & 0x7u)) & 0x1u)) << j);
+      indices[i] = (indices[i] << 1u) | (((uint32)m[offset >> 3] >> (7u - (offset & 0x7u))) & 0x1u); //MSB first
       offset++;
     }
   }
